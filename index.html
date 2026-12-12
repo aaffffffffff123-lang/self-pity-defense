@@ -243,6 +243,9 @@ body.gamePaused #app *,body.gamePaused #app *::before,body.gamePaused #app *::af
 }
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<style>.game-language{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto;font:700 13px/1.3 system-ui,sans-serif;letter-spacing:0}.game-language select{padding:6px 8px;border:1px solid currentColor;border-radius:8px;background:#fff;color:#24201e;font:inherit;cursor:pointer}html:lang(zh) body,html:lang(ja) body{word-break:normal}html:lang(en) #lgT1{font-size:48px}html:lang(en) #lgT2{font-size:83px}html:lang(ja) #lgT2{font-size:76px}html:lang(en) #bar .nm{font-size:clamp(8px,2vw,12px);line-height:1.12;white-space:normal}.box.titleBox .game-language{width:max-content;max-width:100%}@media(max-height:475px){.titleBox .logo{max-height:42vh}.titleBox .game-language{margin-block:3px}}</style>
+<script src="messages.js"></script>
+<script src="locale.js" data-game="self-pity-defense"></script>
 </head>
 <body>
 <div id="app">
@@ -304,7 +307,7 @@ body.gamePaused #app *,body.gamePaused #app *::before,body.gamePaused #app *::af
 </svg></button></div>
 </div>
 
-<div id="pauseShade" aria-hidden="true"><div class="pauseBox" role="dialog" aria-modal="true" aria-label="게임 일시정지"><div class="pauseTitle">일시정지</div><button id="resumeBtn" type="button">계속하기</button></div></div>
+<div id="pauseShade" aria-hidden="true"><div class="pauseBox" role="dialog" aria-modal="true" aria-label="게임 일시정지"><div class="pauseTitle">일시정지</div><label class="game-language"><span>언어</span><select data-game-language aria-label="언어"><option value="auto">자동 선택</option><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select></label><button id="resumeBtn" type="button">계속하기</button></div></div>
 
 <button id="sndBtn" type="button" title="소리 끄기 (M)" aria-label="소리 끄기">
   <svg viewBox="0 0 24 24" fill="none" stroke="#24201E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h3.5L12 5v14l-4.5-4H4z"/><path class="w" d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
@@ -330,6 +333,7 @@ body.gamePaused #app *,body.gamePaused #app *::before,body.gamePaused #app *::af
   </svg>
 </a>
 
+<script>GameLocale.localize(document.documentElement);</script>
 <script type="module">
 import * as THREE from 'three';
 
@@ -455,12 +459,12 @@ function stopTransientSFX(){
 }
 // Korean speech for the "또르르" line (browser voice).
 const TTS={ ok:'speechSynthesis' in window, voice:null, unlocked:false,
-  pick(){ if(!this.ok) return; const vs=speechSynthesis.getVoices(), ko=vs.filter(v=>/^ko/i.test(v.lang)); this.voice=ko.find(v=>/Google|Yuna|유나|SunHi|Heami/i.test(v.name))||ko[0]||null; this.voice2=ko.find(v=>v!==this.voice&&/Minsu|민수|InJoon|Hyunsu|Sora|소라|Jian|Seoyeon/i.test(v.name))||ko.find(v=>v!==this.voice)||this.voice; },
-  unlock(){ if(!this.ok||this.unlocked) return; this.unlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.lang='ko-KR'; u.volume=0; speechSynthesis.speak(u); }catch(e){} },
-  say(text,o){ if(!this.ok||muted) return; o=o||{}; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ko-KR'; const vc=o.alt?this.voice2:this.voice; if(vc) u.voice=vc; u.rate=o.rate||0.75; u.pitch=o.pitch||1.3; u.volume=1; speechSynthesis.speak(u); }catch(e){} },
+  pick(){ if(!this.ok) return; const vs=speechSynthesis.getVoices(), ko=GameLocale.voices(vs); this.voice=ko.find(v=>/Google|Yuna|유나|SunHi|Heami/i.test(v.name))||ko[0]||null; this.voice2=ko.find(v=>v!==this.voice&&/Minsu|민수|InJoon|Hyunsu|Sora|소라|Jian|Seoyeon/i.test(v.name))||ko.find(v=>v!==this.voice)||this.voice; },
+  unlock(){ if(!this.ok||this.unlocked) return; this.unlocked=true; try{ const u=new SpeechSynthesisUtterance(' '); u.lang=GameLocale.speechTag; u.volume=0; speechSynthesis.speak(u); }catch(e){} },
+  say(text,o){ if(!this.ok||muted) return; o=o||{}; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(GameLocale.translate(text)); u.lang=GameLocale.speechTag; const vc=o.alt?this.voice2:this.voice; if(vc) u.voice=vc; u.rate=o.rate||0.75; u.pitch=o.pitch||1.3; u.volume=1; speechSynthesis.speak(u); }catch(e){} },
   // only a fallback for the recorded "쯧쯧" below: a male Korean voice if the device has one, otherwise nothing
-  sayMale(text){ if(!this.ok||muted) return; const vc=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)&&/InJoon|인준|Hyunsu|현수|Minsu|민수/i.test(v.name)); if(!vc) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='ko-KR'; u.voice=vc; u.rate=0.85; u.volume=1; speechSynthesis.speak(u); }catch(e){} } };
-if(TTS.ok){ TTS.pick(); speechSynthesis.addEventListener('voiceschanged',()=>TTS.pick()); }
+  sayMale(text){ if(!this.ok||muted) return; const vc=GameLocale.language==='ko'?speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang)&&/InJoon|인준|Hyunsu|현수|Minsu|민수/i.test(v.name)):this.voice2; if(!vc) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(GameLocale.translate(text)); u.lang=GameLocale.speechTag; u.voice=vc; u.rate=0.85; u.volume=1; speechSynthesis.speak(u); }catch(e){} } };
+if(TTS.ok){ window.addEventListener('game-language',()=>{speechSynthesis.cancel();TTS.pick();}); TTS.pick(); speechSynthesis.addEventListener('voiceschanged',()=>TTS.pick()); }
 function audioInit(){
   TTS.unlock();
   try{
@@ -735,12 +739,12 @@ function stopAllAnimalTalk(hard=false){
 }
 
 const sndBtn=$('sndBtn');
-function setMuted(m){ muted=m; sndBtn.classList.toggle('off',m); sndBtn.setAttribute('aria-label',m?'소리 켜기':'소리 끄기'); sndBtn.title=m?'소리 켜기 (M)':'소리 끄기 (M)';
+function setMuted(m){ muted=m; sndBtn.classList.toggle('off',m); GameLocale.attr(sndBtn, 'aria-label', m?'소리 켜기':'소리 끄기'); GameLocale.attr(sndBtn, 'title', m?'소리 켜기 (M)':'소리 끄기 (M)');
   if(AC&&finalOut) finalOut.gain.setTargetAtTime(m?0:1,AC.currentTime,0.02);
   if(m){ stopAllAnimalTalk(true); if(TTS.ok){ try{ speechSynthesis.cancel(); }catch(e){} } }
   else if(AC&&AC.state!=='running'&&AC.state!=='closed'&&!document.hidden&&!gamePaused){ try{ const p=AC.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} } }
 sndBtn.addEventListener('click',ev=>{ ev.stopPropagation(); setMuted(!muted); });
-window.addEventListener('keydown',ev=>{ if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey) return; if(ev.code==='KeyM'||ev.key==='m'||ev.key==='M'||ev.key==='ㅡ') setMuted(!muted); });
+window.addEventListener('keydown',ev=>{ if(ev.target.closest?.('[data-game-language]')) return; if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey) return; if(ev.code==='KeyM'||ev.key==='m'||ev.key==='M'||ev.key==='ㅡ') setMuted(!muted); });
 const pauseBtn=$('pauseBtn'), pauseShade=$('pauseShade'), resumeBtn=$('resumeBtn');
 function canPause(){ return G.scene==='play'||G.scene==='cut'||G.scene==='hush'; }
 let pauseBtnOn=null;
@@ -753,7 +757,7 @@ function setGamePaused(on){
   document.body.classList.toggle('gamePaused',on);
   pauseShade.classList.toggle('on',on);
   pauseShade.setAttribute('aria-hidden',String(!on));
-  pauseBtn.setAttribute('aria-label',on?'게임 계속하기':'게임 일시정지');
+  GameLocale.attr(pauseBtn, 'aria-label', on?'게임 계속하기':'게임 일시정지');
   if(on){
     if(typeof drag!=='undefined') drag=null;
     if(typeof hideGhost==='function') hideGhost();
@@ -768,7 +772,7 @@ function setGamePaused(on){
 }
 pauseBtn.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); ev.preventDefault(); if(!gamePaused) SFX.click(); setGamePaused(!gamePaused); });
 resumeBtn.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); ev.preventDefault(); setGamePaused(false); SFX.click(); });
-window.addEventListener('keydown',ev=>{ if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey) return; if(ev.code==='KeyP'||ev.key==='p'||ev.key==='P'||ev.key==='ㅔ'){ ev.preventDefault(); setGamePaused(!gamePaused); } });
+window.addEventListener('keydown',ev=>{ if(ev.target.closest?.('[data-game-language]')) return; if(ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey) return; if(ev.code==='KeyP'||ev.key==='p'||ev.key==='P'||ev.key==='ㅔ'){ ev.preventDefault(); setGamePaused(!gamePaused); } });
 /* ---------- 뿌지직: a small self squeezing into my head ----------
    A rubbery flap buzzes low and sags in pitch ("뿌"), chokes, then breaks into hissing sputters ("지직").
    It is built from flap pulses the way a lip buzz works, so it has a pitch and a rasp instead of the
@@ -1205,7 +1209,7 @@ function updFlySound(){
 const canvas=$('gl');
 function showWebGLError(){
   const ov=$('overlay');
-  ov.innerHTML=`<div class="webglError"><div class="box"><div class="st" style="font-size:21px">그래픽을 시작하지 못했어요</div><p>브라우저의 하드웨어 가속을 켠 뒤 다시 열어 주세요.</p><div class="btn" id="btnReload">새로고침</div></div></div>`;
+  GameLocale.html(ov, `<div class="webglError"><div class="box"><div class="st" style="font-size:21px">그래픽을 시작하지 못했어요</div><p>브라우저의 하드웨어 가속을 켠 뒤 다시 열어 주세요.</p><div class="btn" id="btnReload">새로고침</div></div></div>`);
   const reload=$('btnReload'); if(reload) reload.addEventListener('pointerdown',()=>location.reload());
   const sb=$('sndBtn'); if(sb) sb.style.display='none';
 }
@@ -3871,7 +3875,7 @@ function updateSelfHitBtn(){
   const visible=G.scene==='play'&&!SELF_HIT.active&&!SELF_HIT.used&&SELF_HIT.charge>0;
   selfHitBtn.disabled=!visible||!ready;
   ultWrap.setAttribute('aria-hidden',visible?'false':'true');
-  selfHitBtn.setAttribute('aria-label',ready?'궁극기 준비됨':`궁극기 게이지 ${pct}퍼센트`);
+  GameLocale.attr(selfHitBtn, 'aria-label', ready?'궁극기 준비됨':`궁극기 게이지 ${pct}퍼센트`);
   if(ULTFX.setState(visible,ready,SELF_HIT.charge,SELF_HIT.need)) SFX.ultReady();
 }
 // Only tears gained today fill the badge. Yesterday's tears still hurt, but they do not carry an unused ultimate.
@@ -4589,7 +4593,7 @@ function endRound(forcedMode){
   const tired=clamp((G.workStreak-2)/3,0,1);
   CUT={t:0,walkPh:ph0,counted:false,paid:false,debtFloat:0,debtFloatAt:Infinity,debtShown:false,doorOpened:false,doorClosed:false,reopened:false,closed2:false,allowSkip:G.round>0,fat1,tired,T:cutTimes(G.fat,fat1,tired),lastStep:Math.floor(ph0*0.55/Math.PI),ink:0,out:true,outDone:false,backDone:false,
     mode, overslept:mode==='late',awaitTaxi:false,stayReason:mode==='stay'?'택시비를 마련하지 못했다.':'', T0:mode==='late'?3.2:0, h0:0, fare, taxi:false, clockIn:'00:'+Math.floor(rand(41,59)), alarm:false, S:{tryEnd:1.7,nightEnd:6.7,end:7.8}};
-  const sk=$('cutSkip'); if(sk){ sk.textContent=mode==='stay'?'건너뛰기 ›':'출근 건너뛰기 ›'; sk.setAttribute('aria-label',mode==='stay'?'장면 건너뛰기':'출근 장면 건너뛰기'); }
+  const sk=$('cutSkip'); if(sk){ GameLocale.text(sk, mode==='stay'?'건너뛰기 ›':'출근 건너뛰기 ›'); GameLocale.attr(sk, 'aria-label', mode==='stay'?'장면 건너뛰기':'출근 장면 건너뛰기'); }
   showBar(false); SFX.setMurmur(0); hideGhost(); updateSelfHitBtn();
 }
 function resetCryDrops(){
@@ -4764,7 +4768,7 @@ function updHush(dt){
 const SMS={q:[],cur:null,t:0,gap:0,el:$('sms')}; SMS.from=SMS.el.querySelector('.smsFrom'); SMS.body=SMS.el.querySelector('.smsBody');
 const WEB='[Web발신]\n';
 function sms(from,body,o){ SMS.q.push({from,body,sticky:!!(o&&o.sticky),hold:(o&&o.hold)||clamp(1.9+body.length*0.032,2.6,5)}); }
-function smsShow(m){ SMS.cur=m; SMS.t=m.hold; SMS.from.textContent=m.from; SMS.body.textContent=m.body; SMS.el.classList.add('on'); if(G.scene==='play'||G.scene==='cut'||G.scene==='bankrupt'||G.scene==='evict') PHONEG.flash=1; if(/잔액 부족|\(일부\)/.test(m.body)) SFX.denied(); else SFX.phoneBuzz(); }
+function smsShow(m){ SMS.cur=m; SMS.t=m.hold; GameLocale.text(SMS.from, m.from); GameLocale.text(SMS.body, m.body); SMS.el.classList.add('on'); if(G.scene==='play'||G.scene==='cut'||G.scene==='bankrupt'||G.scene==='evict') PHONEG.flash=1; if(/잔액 부족|\(일부\)/.test(m.body)) SFX.denied(); else SFX.phoneBuzz(); }
 function smsHide(){ SMS.cur=null; SMS.el.classList.remove('on'); SMS.gap=0.35; }
 function smsClear(){ SMS.q.length=0; if(SMS.cur) smsHide(); SMS.gap=0; }
 function updSms(dt){ if(SMS.cur){ if(SMS.cur.sticky) return; SMS.t-=dt; if(SMS.t<=0) smsHide(); return; } if(SMS.gap>0){ SMS.gap-=dt; return; } if(SMS.q.length) smsShow(SMS.q.shift()); }
@@ -4788,7 +4792,7 @@ function updCleanBtn(dt){
   if(cleanArmT>0){ cleanArmT-=dt; if(cleanArmT<=0) cleanBtn.classList.remove('armed'); }
   const p=cleanPrice(), booked=G.cleanBooked>0, armed=cleanArmT>0;
   const l1=booked?'청소 예약됨':armed?'한 번 더 누르면 결제':'집청소', l2=booked?'오늘 밤':manwon(p);
-  if(l1+l2!==cleanTxt){ cleanTxt=l1+l2; cleanL1.textContent=l1; cleanL2.textContent=l2; cleanBtn.setAttribute('aria-label',booked?'집청소 예약됨':'집청소 부르기 '+manwon(p)); }
+  if(l1+l2!==cleanTxt){ cleanTxt=l1+l2; GameLocale.text(cleanL1, l1); GameLocale.text(cleanL2, l2); GameLocale.attr(cleanBtn, 'aria-label', booked?'집청소 예약됨':'집청소 부르기 '+manwon(p)); }
   cleanBtn.classList.toggle('booked',booked); cleanBtn.classList.toggle('poor',!booked&&G.money<p); cleanBtn.classList.toggle('warn',!booked&&!armed&&cleanWarnT>0);
 }
 function bookCleaning(){ const p=cleanPrice(); if(G.scene!=='play'||G.cleanBooked||G.money<p) return false;
@@ -4874,9 +4878,9 @@ function payTaxi(c){ if(!c.taxi||c.taxiPaid) return; c.taxiPaid=true; const f=Ma
 function resolveTaxi(c,borrow){
   if(CUT!==c||!c.awaitTaxi||gamePaused) return;
   if(borrow&&!takeLoan(MIN_LOAN_DRAW)) return;
-  c.awaitTaxi=false; overlayEl.innerHTML='';
+  c.awaitTaxi=false; GameLocale.html(overlayEl, '');
   if(borrow&&G.money>=c.fare){ c.taxi=true; c.t=c.T0; payTaxi(c); }
-  else { c.mode='stay'; c.stayReason='택시비를 마련하지 못했다.'; c.t=0; c.alarm=false; G.lastStay=true; G.lastMode='stay'; $('cutSkip').textContent='건너뛰기 ›'; $('cutSkip').setAttribute('aria-label','장면 건너뛰기'); GI.lie(); }
+  else { c.mode='stay'; c.stayReason='택시비를 마련하지 못했다.'; c.t=0; c.alarm=false; G.lastStay=true; G.lastMode='stay'; GameLocale.text($('cutSkip'), '건너뛰기 ›'); GameLocale.attr($('cutSkip'), 'aria-label', '장면 건너뛰기'); GI.lie(); }
   SFX.click();
 }
 function wakeForCommute(c){
@@ -4885,7 +4889,7 @@ function wakeForCommute(c){
   if(G.money>=c.fare){ c.taxi=true; payTaxi(c); return true; }
   c.awaitTaxi=true; setCutSkip(false);
   const canBorrow=loanAvailable()>=MIN_LOAN_DRAW;
-  overlayEl.innerHTML=`<div class="box taxiBox" role="dialog" aria-modal="true" aria-label="출근 교통비"><div class="st">셔틀을 놓쳤다.</div><p>택시 ${won(c.fare)} · 잔액 ${won(G.money)}</p>${canBorrow?'<button class="btn" id="btnTaxiLoan" type="button">3만 원 대출 · 택시 타기</button>':'<p>대출 한도가 부족하다.</p>'}<button class="btn alt" id="btnMissShift" type="button">${canBorrow?'출근 포기':'누워 있기'}</button></div>`;
+  GameLocale.html(overlayEl, `<div class="box taxiBox" role="dialog" aria-modal="true" aria-label="출근 교통비"><div class="st">셔틀을 놓쳤다.</div><p>택시 ${won(c.fare)} · 잔액 ${won(G.money)}</p>${canBorrow?'<button class="btn" id="btnTaxiLoan" type="button">3만 원 대출 · 택시 타기</button>':'<p>대출 한도가 부족하다.</p>'}<button class="btn alt" id="btnMissShift" type="button">${canBorrow?'출근 포기':'누워 있기'}</button></div>`);
   if(canBorrow) $('btnTaxiLoan').addEventListener('pointerdown',ev=>{ ev.preventDefault(); ev.stopPropagation(); audioInit(); resolveTaxi(c,true); });
   $('btnMissShift').addEventListener('pointerdown',ev=>{ ev.preventDefault(); ev.stopPropagation(); audioInit(); resolveTaxi(c,false); });
   return false;
@@ -5148,8 +5152,8 @@ function stampCommuteTrail(c){
 function showFirstRentMilestone(){
   G.firstRentShown=true; G.scene='milestone'; showBar(false); updateSelfHitBtn();
   const paid=G.rentOwed<=0, title=paid?'첫 월세를 냈다.':'10일을 버텼다. 월세는 밀렸다.';
-  overlayEl.innerHTML=`<div class="box"><div class="st" style="font-size:20px;margin:0 0 14px">${title}</div><div class="btn" id="btnContinueRent">계속 버티기</div></div>`;
-  $('btnContinueRent').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); SFX.click(); overlayEl.innerHTML=''; startRound(G.round); });
+  GameLocale.html(overlayEl, `<div class="box"><div class="st" style="font-size:20px;margin:0 0 14px">${title}</div><div class="btn" id="btnContinueRent">계속 버티기</div></div>`);
+  $('btnContinueRent').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); SFX.click(); GameLocale.html(overlayEl, ''); startRound(G.round); });
 }
 
 // Once a missed shift leaves no food money and no usable loan draw, there is no meaningful next decision.
@@ -5346,17 +5350,17 @@ function surfPointW(d){ return new V3(HEADW.c.x+d.x*HEADW.r.x*1.01,HEADW.c.y+d.y
 const barEl=$('bar'), hudMoney=$('hudMoney'), hudRound=$('hudRound'), hudRoundText=$('hudRoundText'), labelsEl=$('labels'), toastEl=$('toast'), overlayEl=$('overlay');
 const tearMeter=$('tearMeter'), tearFill=$('tearFill'), tearValue=$('tearValue'), tearGain=$('tearGain');
 const TEAR_UI={gain:0,t:0};
-function resetTearMeterUI(){ TEAR_UI.gain=0; TEAR_UI.t=0; tearGain.textContent=''; tearGain.classList.remove('on'); updateTearMeter(0); }
+function resetTearMeterUI(){ TEAR_UI.gain=0; TEAR_UI.t=0; GameLocale.text(tearGain, ''); tearGain.classList.remove('on'); updateTearMeter(0); }
 function queueTearGain(amount){
   if(amount<=0) return;
   TEAR_UI.gain+=amount*100; TEAR_UI.t=1;
-  tearGain.textContent='+'+Math.max(1,Math.round(TEAR_UI.gain));
+  GameLocale.text(tearGain, '+'+Math.max(1,Math.round(TEAR_UI.gain)));
   tearGain.classList.remove('on'); void tearGain.offsetWidth; tearGain.classList.add('on');
 }
 function updateTearMeter(dt){
   const k=clamp(G.tear,0,1), pct=k>=1?100:Math.floor(k*100), kq=Math.round(k*400)/400;
   if(TEAR_UI.kq!==kq){ TEAR_UI.kq=kq; tearFill.style.transform=`scaleX(${kq})`; }
-  if(TEAR_UI.pct!==pct){ TEAR_UI.pct=pct; tearValue.textContent=pct+'/100'; tearMeter.setAttribute('aria-valuenow',String(pct)); }
+  if(TEAR_UI.pct!==pct){ TEAR_UI.pct=pct; GameLocale.text(tearValue, pct+'/100'); tearMeter.setAttribute('aria-valuenow',String(pct)); }
   tearMeter.classList.toggle('warn',k>=.6&&k<.8);
   tearMeter.classList.toggle('danger',k>=.8&&k<.93);
   tearMeter.classList.toggle('critical',k>=.93);
@@ -5364,7 +5368,7 @@ function updateTearMeter(dt){
 }
 const firstPlaceHint=$('firstPlaceHint');
 const dangerVignette=$('dangerVignette'), dangerBadge=document.createElement('div');
-dangerBadge.className='badge'; dangerBadge.textContent='!'; dangerBadge.style.cssText='display:none;width:25px;height:25px;padding:1px 0;border-radius:50%;background:#E23744;color:#fff;font-size:18px;line-height:23px;text-align:center;box-shadow:0 0 0 4px rgba(226,55,68,.22)'; labelsEl.appendChild(dangerBadge);
+dangerBadge.className='badge'; GameLocale.text(dangerBadge, '!'); dangerBadge.style.cssText='display:none;width:25px;height:25px;padding:1px 0;border-radius:50%;background:#E23744;color:#fff;font-size:18px;line-height:23px;text-align:center;box-shadow:0 0 0 4px rgba(226,55,68,.22)'; labelsEl.appendChild(dangerBadge);
 const DANGER={level:0,beat:0};
 function resetDanger(){ DANGER.level=0; DANGER.beat=0; dangerVignette.className=''; dangerBadge.style.display='none'; }
 function updateDanger(dt){
@@ -5373,17 +5377,17 @@ function updateDanger(dt){
   if(level>=2){ DANGER.beat-=dt; if(DANGER.beat<=0){ DANGER.beat=level===3?.58:1.15; tn({type:'sine',f:72,f2:48,g:level===3?.13:.08,dur:.14,lp:220}); tn({type:'sine',f:64,f2:43,g:level===3?.09:.055,dur:.11,lp:200,when:.095}); } if(Math.random()<dt*(level===3?1.8:.7)) G.gnawPulse=Math.max(G.gnawPulse,level===3?.7:.4); }
 }
 const cutCaptionEl=$('cutCaption'); let cutCaptionT=0;
-function showCutCaption(text,sec){ if(!text) return; cutCaptionEl.textContent=text; cutCaptionEl.classList.add('on'); cutCaptionT=sec||2.4; }
+function showCutCaption(text,sec){ if(!text) return; GameLocale.text(cutCaptionEl, text); cutCaptionEl.classList.add('on'); cutCaptionT=sec||2.4; }
 function hideCutCaption(){ cutCaptionT=0; if(cutCaptionEl) cutCaptionEl.classList.remove('on'); }
 const FOOD_ROLES={kimbap:'단발',ramen:'범위',fries:'연사',cola:'밀어내기',burger:'굴리기',pizza:'관통',chicken:'대군 폭발'};
 let selected=null, cards={};
-function buildBar(){ barEl.innerHTML=''; for(const f of FOODS){ const c=document.createElement('div'); c.className='card'; c.dataset.id=f.id; c.innerHTML=`<img alt=""><div class="nm">${f.name}</div><div class="pr">${f.price.toLocaleString('ko-KR')}</div><div class="am">×${f.ammo}</div><div class="role">${FOOD_ROLES[f.id]}</div>`; barEl.appendChild(c); cards[f.id]=c; } }
+function buildBar(){ GameLocale.html(barEl, ''); for(const f of FOODS){ const c=document.createElement('div'); c.className='card'; c.dataset.id=f.id; GameLocale.html(c, `<img alt=""><div class="nm">${f.name}</div><div class="pr">${f.price.toLocaleString('ko-KR')}</div><div class="am">×${f.ammo}</div><div class="role">${FOOD_ROLES[f.id]}</div>`); barEl.appendChild(c); cards[f.id]=c; } }
 function setThumbs(){ for(const f of FOODS){ try{ cards[f.id].querySelector('img').src=foodThumb(f.id); }catch(e){} } }
 function showBar(on){ barEl.classList.toggle('off',!on); }
 function updateBar(){ for(const f of FOODS){ const c=cards[f.id]; c.classList.toggle('no',G.money<f.price); c.classList.toggle('sel',selected===f.id); } }
-function updateHUD(){ hudMoney.childNodes[0].nodeValue=won(G.money); hudMoney.classList.toggle('broke',G.money<1500); const hd=$('hudDebt'); hd.textContent=G.debt>0?'빚 '+won(G.debt):''; hd.classList.toggle('on',G.debt>0); hudRoundText.textContent=(G.round+1)+'일'; updateBar(); hudDirty=false; }
-function floatMoney(txt,cls){ const s=document.createElement('span'); s.className='fl '+cls; s.textContent=txt; hudMoney.appendChild(s); setTimeout(()=>s.remove(),1300); }
-let toastT=0; function toast(msg,sec){ toastEl.textContent=msg; toastEl.classList.toggle('wrap',msg.length>24); toastEl.style.opacity=1; toastT=sec||4; }
+function updateHUD(){ GameLocale.text(hudMoney.childNodes[0], won(G.money)); hudMoney.classList.toggle('broke',G.money<1500); const hd=$('hudDebt'); GameLocale.text(hd, G.debt>0?'빚 '+won(G.debt):''); hd.classList.toggle('on',G.debt>0); GameLocale.text(hudRoundText, (G.round+1)+'일'); updateBar(); hudDirty=false; }
+function floatMoney(txt,cls){ const s=document.createElement('span'); s.className='fl '+cls; GameLocale.text(s, txt); hudMoney.appendChild(s); setTimeout(()=>s.remove(),1300); }
+let toastT=0; function toast(msg,sec){ GameLocale.text(toastEl, msg); toastEl.classList.toggle('wrap',msg.length>24); toastEl.style.opacity=1; toastT=sec||4; }
 function hint(){}
 function setSelected(id,force=false){ selected=!force&&id&&selected===id?null:id; updateBar(); }
 function projectTo(x,y,z,out){ tmpV.set(x,y,z).project(camera); out.x=(tmpV.x*0.5+0.5)*window.innerWidth; out.y=(-tmpV.y*0.5+0.5)*window.innerHeight; out.z=tmpV.z; return out; }
@@ -5421,11 +5425,11 @@ function updateLoanUI(){
   const textSig=available+'|'+canDraw+'|'+(G.money>=CHEAPEST_FOOD);
   if(textSig!==loanUISig){ loanUISig=textSig;
     const short=available>=10000?Math.floor(available/10000)+'만 원':won(available);
-    loanBtn.querySelector('.ln1').textContent=canDraw?'대출':'대출 불가';
-    loanBtn.querySelector('.ln2').textContent=canDraw?'잔여 '+short:(available>0?'잔여 '+short:'한도 소진');
+    GameLocale.text(loanBtn.querySelector('.ln1'), canDraw?'대출':'대출 불가');
+    GameLocale.text(loanBtn.querySelector('.ln2'), canDraw?'잔여 '+short:(available>0?'잔여 '+short:'한도 소진'));
     loanBtn.disabled=!canDraw; loanBtn.setAttribute('aria-disabled',String(!canDraw));
-    loanBtn.setAttribute('aria-label',canDraw?'대출 금액 선택, 잔여 한도 '+won(available):'대출 불가, 최소 대출 금액 '+won(MIN_LOAN_DRAW));
-    loanRemaining.textContent=won(available);
+    GameLocale.attr(loanBtn, 'aria-label', canDraw?'대출 금액 선택, 잔여 한도 '+won(available):'대출 불가, 최소 대출 금액 '+won(MIN_LOAN_DRAW));
+    GameLocale.text(loanRemaining, won(available));
     const limitRatio=CFG.LOAN_LIMIT>0?clamp(available/CFG.LOAN_LIMIT,0,1):0;
     loanLimitFill.style.width=(limitRatio*100)+'%';
     loanLimit.setAttribute('aria-valuemax',String(CFG.LOAN_LIMIT));
@@ -5433,9 +5437,9 @@ function updateLoanUI(){
     loanLimit.setAttribute('aria-valuetext',won(available));
     loanChoices.querySelectorAll('[data-loan]').forEach(btn=>{
       const amount=Number(btn.dataset.loan), disabled=amount>available;
-      btn.textContent=(amount/10000)+'만 원';
+      GameLocale.text(btn, (amount/10000)+'만 원');
       btn.disabled=disabled; btn.setAttribute('aria-disabled',String(disabled));
-      btn.setAttribute('aria-label',won(amount)+' 대출');
+      GameLocale.attr(btn, 'aria-label', won(amount)+' 대출');
     });
     // the full two-line bubble only when it's urgent (not even the cheapest food) or there's nothing left to borrow
     loanWrap.classList.toggle('mini',canDraw&&G.money>=CHEAPEST_FOOD);
@@ -5474,7 +5478,7 @@ function updateBadges(){
     let hit=false; for(const p of used){ if(Math.abs(p.x-c.x)<42&&Math.abs(p.y-c.y)<27){ hit=true; break; } }
     if(hit){ badgeHide(c.b); continue; }
     const b=c.b;
-    if(b._ammo!==c.t.ammo){ b._ammo=c.t.ammo; b.textContent='×'+c.t.ammo; }
+    if(b._ammo!==c.t.ammo){ b._ammo=c.t.ammo; GameLocale.text(b, '×'+c.t.ammo); }
     if(b._low!==c.low){ b._low=c.low; b.classList.toggle('low',c.low); }
     if(b._x!==c.x||b._y!==c.y){ b._x=c.x; b._y=c.y; b.style.left=c.x+'px'; b.style.top=c.y+'px'; }
     if(b._shown!==true){ b.style.display=''; b._shown=true; }
@@ -5487,7 +5491,7 @@ function updateBadges(){
 }
 
 // "또르르..." bubble that follows the rolling tear
-const tearBubble=document.createElement('div'); tearBubble.className='badge speech'; tearBubble.style.cssText='font-size:17px;font-weight:800;padding:5px 13px;display:none'; tearBubble.textContent='또르르...'; labelsEl.appendChild(tearBubble);
+const tearBubble=document.createElement('div'); tearBubble.className='badge speech'; tearBubble.style.cssText='font-size:17px;font-weight:800;padding:5px 13px;display:none'; GameLocale.text(tearBubble, '또르르...'); labelsEl.appendChild(tearBubble);
 function updTearBubble(t){
   if(t<0.6||t>2.8){ tearBubble.style.display='none'; return; }
   if(!CRY.said){ CRY.said=true; TTS.say('또르르'); }
@@ -5498,7 +5502,7 @@ function updTearBubble(t){
   tearBubble.style.opacity=Math.min(1,(t-0.6)*5,(2.8-t)*4);
 }
 // 눈물이 떨어진 뒤 쪼그만 내가 옆으로 걸어와 머리를 보고 "찌질이"
-const jjiBubble=document.createElement('div'); jjiBubble.className='badge speech'; jjiBubble.style.cssText='font-size:16px;font-weight:800;padding:4px 12px;display:none'; jjiBubble.textContent='찌질이'; labelsEl.appendChild(jjiBubble);
+const jjiBubble=document.createElement('div'); jjiBubble.className='badge speech'; jjiBubble.style.cssText='font-size:16px;font-weight:800;padding:4px 12px;display:none'; GameLocale.text(jjiBubble, '찌질이'); labelsEl.appendChild(jjiBubble);
 const MINI={t0:2.3,x0:0.64,x1:0.4,xMin:0.22,z:-0.2,walk:1.0,say:3.55,sayEnd:5.3};
 // Where it stops: beside the head on the pillow, at x1 when that is in view. An upright phone or tablet shows less
 // to the side of the head, so there it stops closer in, where it and its bubble are on screen; it still walks the
@@ -5533,7 +5537,7 @@ function updMini(c,t,dt){
   jjiBubble.style.transform='translate(-50%,-100%) scale('+(1+Math.max(0,0.35-bt)*1.2)+')';
 }
 // the passerby at the window in the ending: "쯧쯧." (see watcherTsk)
-const watchBubble=document.createElement('div'); watchBubble.className='badge speech'; watchBubble.style.cssText='font-size:16px;font-weight:800;padding:4px 12px;display:none'; watchBubble.textContent='쯧쯧.'; labelsEl.appendChild(watchBubble);
+const watchBubble=document.createElement('div'); watchBubble.className='badge speech'; watchBubble.style.cssText='font-size:16px;font-weight:800;padding:4px 12px;display:none'; GameLocale.text(watchBubble, '쯧쯧.'); labelsEl.appendChild(watchBubble);
 function updWatchBubble(){
   const w=WING.watcher, T=WING.talkT;
   if(!w||!w.visible||!(T>=0)||T>WATCH_SAY){ if(watchBubble.style.display!=='none') watchBubble.style.display='none'; return; }
@@ -5631,12 +5635,17 @@ function updateBubbles(dt){
       b.next<b.steps.length&&
       b.steps[b.next].t<=b.age
     ){
-      b.typed.textContent+=b.steps[b.next++].ch; typedMore=true;
+      b.next++; typedMore=true;
     }
 
     projectTo(b.e.x,b.e.y+.2,b.e.z,scr);
 
     // the box is only measured while it is still growing with its text
+    if(typedMore||b.language!==GameLocale.language){
+      b.language=GameLocale.language; const line=Array.from(GameLocale.translate(b.text));
+      b.typed.textContent=line.slice(0,Math.ceil(line.length*b.next/Math.max(1,b.steps.length))).join('');
+      b.el.dataset.full=line.join(''); typedMore=true;
+    }
     if(typedMore||!b.bw){ b.bw=b.el.offsetWidth; b.bh=b.el.offsetHeight; }
     const bw=b.bw, bh=b.bh;
     const wantedX=scr.x, wantedBottom=scr.y-8;
@@ -5688,8 +5697,8 @@ function updateBubbles(dt){
       el.style.fontSize='12px';
       el.style.fontWeight='700';
       el.dataset.full=text;
-      el.innerHTML='<span class="chatterText"></span>';
-      el.setAttribute('aria-label',text);
+      GameLocale.html(el, '<span class="chatterText"></span>');
+      GameLocale.attr(el, 'aria-label', text);
       labelsEl.appendChild(el);
 
       const life=Math.max(2.6,voice.total+1.05);
@@ -5785,7 +5794,7 @@ function showTitle(){ setEndWatcher(false);
   // A run saved from an earlier visit puts 이어하기 first; the floor picture starts loading now so it's ready on the tap.
   const saved=loadRunData(); let savedImg=null;
   if(saved&&saved.floor){ try{ savedImg=new Image(); savedImg.src=saved.floor; }catch(e){ savedImg=null; } }
-  overlayEl.innerHTML=`<div class="box titleBox">${TITLE_SVG}${saved?`<div class="btn" id="btnResume">이어하기 · ${saved.round+1}일</div><div class="btn alt" id="btnStart">처음부터</div>`:`<div class="btn" id="btnStart">시작</div>`}</div>`;
+  GameLocale.html(overlayEl, `<div class="box titleBox">${TITLE_SVG}<label class="game-language"><span>언어</span><select data-game-language aria-label="언어"><option value="auto">자동 선택</option><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option></select></label>${saved?`<div class="btn" id="btnResume">이어하기 · ${saved.round+1}일</div><div class="btn alt" id="btnStart">처음부터</div>`:`<div class="btn" id="btnStart">시작</div>`}</div>`);
   const glint=overlayEl.querySelector('.lgGlint');
   // An idle sweep reaches the letters 0.52 s in. Browsers keep sound off until the first touch, so these ring only after one.
   const ring=e=>{ if(e.animationName==='lgGlint'&&!titleGo&&AC&&AC.state==='running') SFX.shing(0.55-SHING.tR); };
@@ -5794,7 +5803,7 @@ function showTitle(){ setEndWatcher(false);
   // Either button draws the sword: one quick sweep that meets the letters as the blade comes free, then the game starts.
   const begin=(btn,fn)=>btn.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); if(titleGo) return; titleGo=true; audioInit();
     btn.classList.add('pressed'); glint.classList.add('go'); SFX.shing(0);
-    setTimeout(()=>{ titleGo=false; overlayEl.innerHTML=''; clearEnemies(); fn(); },780); });
+    setTimeout(()=>{ titleGo=false; GameLocale.html(overlayEl, ''); clearEnemies(); fn(); },780); });
   begin($('btnStart'),()=>{ newRun(); startRound(0); });
   const resume=$('btnResume'); if(resume) begin(resume,()=>resumeRun(saved,savedImg)); }
 
@@ -5872,9 +5881,9 @@ function emptyRoom(on,keepHud=false){ G.empty=on; const v=!on;
     windowPane.material.color.setHex(0xE5BD91); windowMoon.visible=false; $('hud').classList.toggle('hush',!keepHud); }
   else { $('hud').classList.remove('hush'); setStain(G.stain); }
 }
-function showGameOver(o){ o=o||{}; const empty=!!o.empty, now=G.round+1; clearRun(); setEndWatcher(!!o.watcher); showBar(false); if(!o.keepSms) smsClear(); if(!empty&&!o.noWorkSms) sms('근무 알림',WEB+'금일 야간 근무 확정되었습니다.\n00:00 - 09:00',{sticky:true}); G.scene='over'; const rec=o.refund===undefined?`출근 ${G.shift}회 · 최다 ${bestShift}회`:`${now}일째 · 출근 ${G.shift}회 · 보증금 잔액 ${won(o.refund)}`; overlayEl.innerHTML=`<div class="box gameOverBox"><div class="gameOverRec">${rec}</div><div class="btn alt" id="btnRetry">이 판 다시</div><div class="btn" id="btnRestart">처음부터</div></div>`;
-  $('btnRetry').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); SFX.click(); overlayEl.innerHTML=''; restoreSnap(); startRound(G.snap.round); });
-  $('btnRestart').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); SFX.click(); overlayEl.innerHTML=''; clearEnemies(); newRun(); startRound(0); }); }
+function showGameOver(o){ o=o||{}; const empty=!!o.empty, now=G.round+1; clearRun(); setEndWatcher(!!o.watcher); showBar(false); if(!o.keepSms) smsClear(); if(!empty&&!o.noWorkSms) sms('근무 알림',WEB+'금일 야간 근무 확정되었습니다.\n00:00 - 09:00',{sticky:true}); G.scene='over'; const rec=o.refund===undefined?`출근 ${G.shift}회 · 최다 ${bestShift}회`:`${now}일째 · 출근 ${G.shift}회 · 보증금 잔액 ${won(o.refund)}`; GameLocale.html(overlayEl, `<div class="box gameOverBox"><div class="gameOverRec">${rec}</div><div class="btn alt" id="btnRetry">이 판 다시</div><div class="btn" id="btnRestart">처음부터</div></div>`);
+  $('btnRetry').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); SFX.click(); GameLocale.html(overlayEl, ''); restoreSnap(); startRound(G.snap.round); });
+  $('btnRestart').addEventListener('pointerdown',ev=>{ ev.stopPropagation(); SFX.click(); GameLocale.html(overlayEl, ''); clearEnemies(); newRun(); startRound(0); }); }
 
 /* ---------- placement ---------- */
 const raycaster=new THREE.Raycaster(), floorPlane=new THREE.Plane(new V3(0,1,0),0), ndc=new THREE.Vector2();
@@ -5894,7 +5903,7 @@ function phoneKeep(f){ return PHONE.r+foodSolidR(f)+0.01; }
 function makeGhost(id){ const g=new THREE.Group(); const m=buildFood(id,true); m.traverse(o=>{ if(o.isMesh){ o.material=M.ghostOk; o.castShadow=false; o.receiveShadow=false; } }); g.add(m); g.userData.model=m; const f=FOOD_BY[id]; const ring=new THREE.Mesh(new THREE.RingGeometry(f.range-0.012,f.range,64),new THREE.MeshBasicMaterial({color:0x2FD06B,transparent:true,opacity:0.55,depthWrite:false,side:THREE.DoubleSide})); ring.rotation.x=-Math.PI/2; ring.position.y=0.006; g.add(ring); g.userData.ring=ring; const foot=new THREE.Mesh(new THREE.CircleGeometry(placementRadius(f),32),new THREE.MeshBasicMaterial({color:0x2FD06B,transparent:true,opacity:0.22,depthWrite:false})); foot.rotation.x=-Math.PI/2; foot.position.y=0.005; g.add(foot); g.userData.foot=foot; return g; }
 let ghostWhy='', ghostPlaceX=0, ghostPlaceZ=0, tipHoldT=0;
 const ghostTip=document.createElement('div'); ghostTip.className='badge speech'; ghostTip.style.cssText='font-size:13px;font-weight:800;padding:4px 10px;color:#E23744;display:none'; labelsEl.appendChild(ghostTip);
-function showTip(txt,x,z){ if(!txt){ ghostTip.style.display='none'; return; } ghostTip.textContent=txt; ghostTip.style.display='block'; projectTo(x,groundY(x,z)+0.24,z,scr); const bw=ghostTip.offsetWidth, bx=clamp(scr.x,12+bw/2,window.innerWidth-12-bw/2); ghostTip.style.left=bx+'px'; ghostTip.style.top=Math.max(hudBottomPx()+ghostTip.offsetHeight+4,scr.y-6)+'px'; ghostTip.style.setProperty('--tail',clamp(scr.x-bx+bw/2,8,bw-8)+'px'); }
+function showTip(txt,x,z){ if(!txt){ ghostTip.style.display='none'; return; } GameLocale.text(ghostTip, txt); ghostTip.style.display='block'; projectTo(x,groundY(x,z)+0.24,z,scr); const bw=ghostTip.offsetWidth, bx=clamp(scr.x,12+bw/2,window.innerWidth-12-bw/2); ghostTip.style.left=bx+'px'; ghostTip.style.top=Math.max(hudBottomPx()+ghostTip.offsetHeight+4,scr.y-6)+'px'; ghostTip.style.setProperty('--tail',clamp(scr.x-bx+bw/2,8,bw-8)+'px'); }
 
 function moveGhost(pt,id){
   if(!ghost||ghostId!==id){ hideGhost(); ghost=makeGhost(id); ghostId=id; scene.add(ghost); }
@@ -5982,7 +5991,7 @@ app.addEventListener('pointerdown',ev=>{
 app.addEventListener('pointermove',ev=>{ if(!drag||ev.pointerId!==drag.pointerId) return; if(!drag.moved&&Math.hypot(ev.clientX-drag.px,ev.clientY-drag.py)>10) drag.moved=true; if(drag.moved){ const pt=floorPoint(ev); if(pt) moveGhost(pt,drag.id); else if(ghost){ ghost.visible=false; ghostTip.style.display='none'; } } });
 function endDrag(ev){ if(!drag||ev.pointerId!==drag.pointerId) return; if(drag.moved&&phonePressed(ev,false)){ hideGhost(); try{ app.releasePointerCapture(ev.pointerId); }catch(e){} drag=null; setSelected(null); setLoanOpen(true); return; } if(drag.moved){ const pt=floorPoint(ev); if(pt){ const shown=ghost&&ghostId===drag.id&&ghost.visible?{x:ghostPlaceX,z:ghostPlaceZ}:pt; tryPlace(drag.id,shown); } hideGhost(); setSelected(drag.id,true); } else { setSelected(drag.id); SFX.click(); } try{ app.releasePointerCapture(ev.pointerId); }catch(e){} drag=null; }
 app.addEventListener('pointerup',endDrag); app.addEventListener('pointercancel',ev=>{ if(!drag||ev.pointerId!==drag.pointerId) return; hideGhost(); drag=null; });
-window.addEventListener('keydown',ev=>{ if(G.scene!=='play') return; if(!ev.repeat&&(ev.code==='Space'||ev.code==='KeyQ')){ ev.preventDefault(); startSelfHit(); return; } if(SELF_HIT.active) return; const k=parseInt(ev.key,10); if(k>=1&&k<=7) setSelected(FOODS[k-1].id); if(ev.key==='Escape') setSelected(null); });
+window.addEventListener('keydown',ev=>{ if(ev.target.closest?.('[data-game-language]')) return; if(G.scene!=='play') return; if(!ev.repeat&&(ev.code==='Space'||ev.code==='KeyQ')){ ev.preventDefault(); startSelfHit(); return; } if(SELF_HIT.active) return; const k=parseInt(ev.key,10); if(k>=1&&k<=7) setSelected(FOODS[k-1].id); if(ev.key==='Escape') setSelected(null); });
 
 /* =========================================================
    LOOP
@@ -6088,7 +6097,7 @@ boot();
 
 /* debug / balance hooks */
 window.__dbg={ G, EN, saveRun, loadRunData, clearRun, resumeRun, applyRun, get towers(){return towers;}, get projs(){return projs;}, get lumps(){return lumps;}, get trash(){return trash;}, get roaches(){return ROACH.list;}, get flyCounts(){return {bodies:FLY_IM.count,wings:FLY_WING_IM.count};}, get floorMess(){return floorMess;}, get reels(){return {active:REELS.active,visible:REELS.g.visible,floorPhone:PHONEG.g.visible};}, get watcher(){return {visible:!!WING.watcher?.visible,k:WING.watchK||0,target:WING.watchTarget||0,talk:WING.talkT,tsk:!!TSK.buf};}, FF, FS, CFG, FOODS, cam:camBase, camera, applyCamera, GI, scene, THREE, drawEye, step, spawnFrom, BATHG, WING, startRound, buildSpawns, roundPlan, cleanQuote, loanNeed, hasCleanableMess, buildFood, makeLump, cleanNow:cleanRoomNow, floorBloodAt, get CUT(){return CUT;}, updCut, placeValid, isStaticBlocked,
-  start(r){ overlayEl.innerHTML=''; clearEnemies(); newRun(); G.shift=r||0; startRound(r||0); },
+  start(r){ GameLocale.html(overlayEl, ''); clearEnemies(); newRun(); G.shift=r||0; startRound(r||0); },
   loan:takeLoan, clean:bookCleaning,
   evictionBill:makeEvictionBill, settleEviction:settleEvictionBill,
   evict(){ G.evicted=true; smsClear(); sms('집주인','월세가 두 달치 밀렸습니다.\n계약 해지하겠습니다. 방 정리해 주세요.'); startEviction(); },
@@ -6098,7 +6107,7 @@ window.__dbg={ G, EN, saveRun, loadRunData, clearRun, resumeRun, applyRun, get t
   spawnType(kind,n=1,o={}){ const out=[]; for(let i=0;i<n;i++) out.push(spawnEnemy(Object.assign({kind,speed:0.17},o))); return out.filter(Boolean); },
   selfHit(){ return startSelfHit(); }, setFat(v){ G.fat=clamp(v,0,1.4); GI.setFat(G.fat); for(const e of EN.list) e.fatK=G.fat; resetLineBags(); },
   place(id,x,z){ return placeTower(id,x,z); }, valid:placeValid, spawn(n,o){ for(let i=0;i<n;i++) spawnEnemy(o||{speed:0.17}); }, tick(sec){ const st=1/60; for(let i=0;i<sec*60;i++) step(st); }, enter(e){ startEnter(e||EN.list[0]); }, cry(){ G.tear=1; }, cut(mode){ endRound(mode); }, skip:skipCut, render(){ render(performance.now()); },
-  bot(maxRounds,skip){ const log=[]; skip=skip||[]; this._bad={}; overlayEl.innerHTML=''; clearEnemies(); newRun(); startRound(0);
+  bot(maxRounds,skip){ const log=[]; skip=skip||[]; this._bad={}; GameLocale.html(overlayEl, ''); clearEnemies(); newRun(); startRound(0);
     const plan=[['ramen',0.05,-2.4],['kimbap',-0.4,-2.0],['fries',0.45,-1.7],['cola',0.0,-1.2],['ramen',-0.45,-0.95],['kimbap',0.5,-0.85],['pizza',0.8,-1.85],['burger',-0.65,-2.4],['chicken',0.0,-0.7],['fries',-0.3,-1.55],['ramen',0.3,-2.45],['kimbap',-0.9,-1.1],['cola',-0.3,-0.6],['fries',0.35,-0.55],['ramen',-0.75,-2.0],['kimbap',0.9,-1.3],['pizza',-1.1,-2.3],['cola',0.55,-2.3],['burger',1.0,-0.7],['ramen',-0.2,-2.55]]; let guard=0, lastRound=-1, peak=0;
     while(guard++<600000){ const dt=1/30; if(EN.list.length>peak) peak=EN.list.length;
       if(G.scene==='play'){ if(G.round!==lastRound){ lastRound=G.round; log.push({round:G.round,shift:G.shift,money:G.money,kills:G.kills,towers:towers.length,peak}); peak=0; }

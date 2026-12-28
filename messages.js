@@ -31,7 +31,7 @@ const gameMessages = {
   "소리 끄기": ["Mute","消音","静音","靜音"],
   "혐규오락실 — 다른 게임 하러 가기": ["Hyeomgyu Arcade — play another game","ヒョムギュのゲーセンへ","前往 Hyeomgyu 游戏厅","前往 Hyeomgyu 電玩遊樂場"],
   "혐규오락실": ["Hyeomgyu Arcade","ヒョムギュのゲーセン","Hyeomgyu 游戏厅","Hyeomgyu 電玩遊樂場"],
-  "삼각김밥": ["Triangle gimbap","三角キンパ","三角紫菜包饭","三角紫菜包飯"],
+  "삼각김밥": ["Triangle gimbap","三角キンパ","三角饭团","三角飯糰"],
   "컵라면": ["Cup noodles","カップ麺","杯面","杯麵"],
   "감자튀김": ["Fries","ポテト","薯条","薯條"],
   "콜라": ["Cola","コーラ","可乐","可樂"],
